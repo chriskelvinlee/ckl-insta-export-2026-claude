@@ -223,7 +223,7 @@ function refresh({fit=false}={}){
   restack();
 }
 function labelFor(c){ if(c==='closed') return 'closed or moved'; const [k,v]=c.split(':'); return k==='src'?SRC[v].long.toLowerCase():v; }
-function renderList(){ _renderList(); $('#list').insertAdjacentHTML('beforeend',`<div class="lfoot"><a class="mini wa" href="https://wa.me/?text=${encodeURIComponent('Taiwan food map 🍜\n'+base())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Share this map on WhatsApp</a><p>Places come from Instagram saves, map pins, Stories and friends' picks, checked against Google Maps in Dec 2026. Closed spots live under the Closed filter.</p></div>`); }
+function renderList(){ _renderList(); $('#list').insertAdjacentHTML('beforeend',`<div class="lfoot"><a class="mini wa" href="https://wa.me/?text=${encodeURIComponent('Taiwan food map 🍜\n'+base())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Share this map on WhatsApp</a><p><b>CKL Insta Export 2026 · Claude</b><br>Places come from Instagram saves, map pins, Stories and friends' picks, checked against Google Maps in Dec 2026. Closed spots live under the Closed filter.</p></div>`); }
 function _renderList(){
   const L=$('#list');
   if(!current.length){ L.innerHTML='<div class="empty">No places match.</div>'; return; }
@@ -348,7 +348,7 @@ async function sharePlace(p){
   location.href=waUrl(p);
 }
 $('#shareMap').onclick=async()=>{
-  const data={title:'CKL Insta Export 2026 · Taiwan food map', text:'Our Taiwan food map 🍜', url:base()};
+  const data={title:'CKL Insta Export 2026 · Claude · Taiwan food map', text:'Our Taiwan food map 🍜', url:base()};
   if(navigator.share){ try{ await navigator.share(data);}catch(e){} return; }
   location.href=`https://wa.me/?text=${encodeURIComponent(data.text+'\n'+data.url)}`;
 };
