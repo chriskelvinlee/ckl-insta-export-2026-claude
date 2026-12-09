@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taiwan Eats">
+<meta name="robots" content="noindex,nofollow">
+<title>CKL Insta Export 2026</title>
+<meta name="description" content="A living map of places to eat and drink in Taiwan.">
+<meta property="og:title" content="CKL Insta Export 2026 · Taiwan food map">
+<meta property="og:description" content="Places to eat and drink in Taiwan, on one map.">
+<meta property="og:image" content="https://chriskelvinlee.github.io/ckl-taiwan-food-map/og.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://tiles.openfreemap.org">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<div id="map" aria-label="Map of saved places"></div>
+
+<header id="top">
+  <div class="searchbar">
+    <span class="mark" aria-hidden="true">食</span>
+    <input id="q" type="search" placeholder="Search Taiwan eats · 搜尋" autocomplete="off" enterkeyhint="search" aria-label="Search places">
+    <button id="qclear" class="icon ghost" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button id="shareMap" class="icon ghost" aria-label="Share this map"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg></button>
+  </div>
+  <nav id="chips" aria-label="Filters"></nav>
+</header>
+
+<button id="searchArea" class="pill" hidden>Search this area</button>
+
+<div id="fabs">
+  <button id="locate" class="fab" aria-label="Show my location"><svg viewBox="0 0 24 24"><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="dot"/></svg></button>
+</div>
+
+<section id="sheet" data-state="peek" aria-label="Places">
+  <div class="grab"><span></span></div>
+  <div class="sheet-head">
+    <div class="title"><strong id="count">—</strong><span id="scope"></span></div>
+    <button id="toggleList" class="textbtn">List</button>
+  </div>
+  <div id="rail" class="rail" role="list"></div>
+  <div id="list" class="list" role="list"></div>
+</section>
+
+<section id="detail" aria-hidden="true" aria-label="Place details">
+  <div class="dgrab"><span></span></div>
+  <button id="dclose" class="icon round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="dbody"></div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="data.js?v=12"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>
