@@ -12,13 +12,18 @@ const SRC = {
   shared:     {label:'Shared',       long:'Post shared in Instagram chat',          c:'var(--shared)'},
   liked:      {label:'Liked',        long:'Liked on Instagram',                     c:'var(--liked)'},
   recommended:{label:'Friend pick',  long:'Recommended by a friend',                c:'var(--recommended)'},
+  michelin:   {label:'Michelin',     long:'MICHELIN Guide Taiwan 2026',             c:'var(--michelin)'},
 };
 const CAT = {
   'Hot pot':['🍲','#f08a4b','#c8401f'],'Noodles':['🍜','#f3c26b','#d1832b'],'Breakfast':['🥟','#f6d79b','#df9a3c'],
   'Cafés':['☕','#c9a27e','#7c5537'],'Bars':['🍸','#7a6bd6','#3a2f8c'],'Taiwanese':['🥢','#e8735a','#a8331f'],
   'Japanese':['🍣','#f19a8f','#c44a5a'],'Dining':['🍽️','#7fa59a','#2d5d52'],'Desserts':['🍧','#f4b6c8','#c9607f'],
   'Dumplings':['🥟','#f2c98f','#c27a35'],'Korean':['🥩','#e98a6b','#a63c2a'],
+  'Chinese':['🥡','#e9a06b','#b2452a'],'Street food':['🍢','#f0b36a','#c26a2a'],'Vegetarian':['🥬','#9ccf8a','#3f7d3a'],
 };
+const MICH = {'3':'★★★','2':'★★','1':'★',bib:'',sel:''};
+const michTag = p => p.mich ? `${MICH[p.mich]?MICH[p.mich]+' Michelin':p.mich==='bib'?'Bib Gourmand':'Michelin Selected'}${p.green?' · Green Star':''}` : '';
+const michMatch = (p,v) => v==='any' ? !!p.mich : v==='green' ? !!p.green : p.mich===v;
 const catOf = p => CAT[p.cat] || ['🍴','#d9c6a5','#8a6d43'];
 const grad = p => { const [,a,b] = catOf(p); return `linear-gradient(145deg,${a},${b})`; };
 
@@ -110,6 +115,7 @@ function match(p){
     if(c.startsWith('cat:') && p.cat!==c.slice(4)) return false;
     if(c.startsWith('area:') && p.area!==c.slice(5)) return false;
     if(c.startsWith('src:') && p.src!==c.slice(4) && p.also!==c.slice(4)) return false;
+    if(c.startsWith('mich:') && !michMatch(p,c.slice(5))) return false;
   }
   if(state.q){ const hay=norm([p.zh,p.en,p.cat,p.area,p.areaZh,p.city,p.addrZh,p.addrEn,p.dish,SRC[p.src].label].join(' ')); if(!norm(state.q).split(/\s+/).every(t=>hay.includes(t))) return false; }
   return true;
@@ -157,9 +163,11 @@ function buildChips(){
   const live=P.filter(p=>!p.status), cnt=f=>live.filter(f).length;
   const cats=Object.keys(CAT).filter(c=>cnt(p=>p.cat===c));
   const areas=[...new Set(live.map(p=>p.area))].sort((a,b)=>cnt(p=>p.area===b)-cnt(p=>p.area===a));
-  const srcs=Object.keys(SRC).filter(s=>cnt(p=>p.src===s||p.also===s));
+  const srcs=Object.keys(SRC).filter(s=>s!=='michelin' && cnt(p=>p.src===s||p.also===s));
+  const michs=[['any','Michelin'],['3','★★★'],['2','★★'],['1','★'],['bib','Bib Gourmand'],['green','Green Star']].filter(([v])=>cnt(p=>michMatch(p,v)));
   const closedN=P.filter(p=>p.status).length;
   const html=[`<button class="chip on" data-c="all">All <span class="n">${live.length}</span></button>`,
+    ...michs.map(([v,l])=>`<button class="chip mich" data-c="mich:${v}">${v==='any'?'<span class="e" style="color:var(--michelin)">●</span>':v==='green'?'<span class="e">🌿</span>':''}${l} <span class="n">${cnt(p=>michMatch(p,v))}</span></button>`), '<span class="chip sep"></span>',
     ...cats.map(c=>`<button class="chip" data-c="cat:${c}"><span class="e">${CAT[c][0]}</span>${c}</button>`), '<span class="chip sep"></span>',
     ...areas.map(a=>`<button class="chip" data-c="area:${a}">${a} <span class="n">${cnt(p=>p.area===a)}</span></button>`), '<span class="chip sep"></span>',
     ...srcs.map(s=>`<button class="chip" data-c="src:${s}"><span class="e" style="color:${SRC[s].c}">●</span>${SRC[s].label}</button>`),
@@ -176,6 +184,7 @@ function thumbStyle(p){ return p.photo?`style="background-image:url('${esc(p.pho
 function metaLine(p){
   const bits=[];
   if(p.status) bits.push(`<span class="closedtag">${p.status==='temp'?'Temporarily closed':'Closed'}</span>`);
+  if(p.mich) bits.push(`<span class="michtag">${esc(michTag(p))}</span>`);
   if(p.rating) bits.push(`<span><span class="star">★</span> <b>${p.rating}</b></span>`);
   if(p.price) bits.push(`<span>${esc(p.price)}</span>`);
   bits.push(`<span>${esc(p.cat)}</span>`);
@@ -223,7 +232,7 @@ function refresh({fit=false}={}){
   restack();
 }
 function labelFor(c){ if(c==='closed') return 'closed or moved'; const [k,v]=c.split(':'); return k==='src'?SRC[v].long.toLowerCase():v; }
-function renderList(){ _renderList(); $('#list').insertAdjacentHTML('beforeend',`<div class="lfoot"><a class="mini wa" href="https://wa.me/?text=${encodeURIComponent('Taiwan food map 🍜\n'+base())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Share this map on WhatsApp</a><p><b>CKL Insta Export 2026 · Claude</b><br>Places come from Instagram saves, map pins, Stories and friends' picks, checked against Google Maps in Dec 2026. Closed spots live under the Closed filter.</p></div>`); }
+function renderList(){ _renderList(); $('#list').insertAdjacentHTML('beforeend',`<div class="lfoot"><a class="mini wa" href="https://wa.me/?text=${encodeURIComponent('Taiwan food map 🍜\n'+base())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Share this map on WhatsApp</a><p><b>CKL Insta Export 2026 · Claude</b><br>Places come from Instagram saves, map pins, Stories and friends' picks, checked against Google Maps in Dec 2026, plus the Taipei picks from the MICHELIN Guide Taiwan 2026. Closed spots live under the Closed filter.</p></div>`); }
 function _renderList(){
   const L=$('#list');
   if(!current.length){ L.innerHTML='<div class="empty">No places match.</div>'; return; }
@@ -301,7 +310,7 @@ function openDetail(id){
       <div class="htxt"><div class="zh" lang="zh-Hant">${esc(p.zh)}</div><div class="en">${esc(p.en)}</div></div>
       ${p.photo?`<div class="credit">${p.photo.href?`<a href="${esc(p.photo.href)}" target="_blank" rel="noopener">${esc(p.photo.credit)}</a>`:esc(p.photo.credit)}</div>`:''}</div>
     <div class="dsec"><div class="chipsline"><span class="badge" style="--c:${s.c}">${s.label}</span>${p.also?`<span class="badge" style="--c:${SRC[p.also].c}">${SRC[p.also].label}</span>`:''}
-      <span class="tag">${catOf(p)[0]} ${esc(p.cat)}</span><span class="tag">${esc(p.area)}${p.areaZh?' '+esc(p.areaZh):''}</span>
+      ${p.mich?`<span class="tag michtag">${esc(michTag(p))}</span>`:''}<span class="tag">${catOf(p)[0]} ${esc(p.cat)}</span><span class="tag">${esc(p.area)}${p.areaZh?' '+esc(p.areaZh):''}</span>
       ${p.rating?`<span class="tag"><span class="star">★</span>&nbsp;${p.rating}${p.reviews?` <span style="opacity:.55;font-weight:500">&nbsp;(${esc(p.reviews)})</span>`:''}</span>`:''}${p.price?`<span class="tag">${esc(p.price)}</span>`:''}
       ${p.status?`<span class="tag closedtag">${p.status==='temp'?'Temporarily closed':'Closed'}</span>`:''}</div></div>
     <div class="actions">
@@ -312,13 +321,14 @@ function openDetail(id){
     </div>
     <div class="facts">
       <div class="fact"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-        <div><div lang="zh-Hant">${esc(p.addrZh||'')}</div>${p.addrEn?`<div class="sub">${esc(p.addrEn)}</div>`:''}${state.me?`<div class="sub"><b>${fmtDist(dist(state.me,p))}</b> from you ${walk(dist(state.me,p))?'· '+walk(dist(state.me,p)):''}</div>`:''}</div></div>
+        <div>${p.addrZh?`<div lang="zh-Hant">${esc(p.addrZh)}</div>${p.addrEn?`<div class="sub">${esc(p.addrEn)}</div>`:''}`:`<div>${esc(p.addrEn||'')}</div>`}${state.me?`<div class="sub"><b>${fmtDist(dist(state.me,p))}</b> from you ${walk(dist(state.me,p))?'· '+walk(dist(state.me,p)):''}</div>`:''}</div></div>
       <div class="fact"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <div>${o?`<div class="${o.open?'open':'shut'}">${esc(o.text)}</div>`:''}${hrs||`<div>Hours not confirmed. <a href="${esc(p.gmaps||placeUrl(p))}" target="_blank" rel="noopener">Check today’s hours</a></div>`}
         ${p.hoursSrc?`<div class="sub" style="margin-top:4px">${esc(p.hoursSrc)}</div>`:''}</div></div>
       <div class="fact"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
         <div><div>${esc(s.long)}${p.when?` · ${esc(p.when)}`:''}</div>${p.note?`<div class="sub">${esc(p.note)}</div>`:''}</div></div>
     </div>
+    ${p.mguide?`<a class="igbtn mguide" href="${esc(p.mguide)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>MICHELIN Guide page</a>`:''}
     ${ig}
     ${near.length?`<div class="near"><h5>Nearby saves</h5><div class="rail">${near.map(({x,d})=>card(x).replace('<div class="meta">',`<div class="meta"><span><b>${fmtDist(d)}</b></span><span>·</span>`)).join('')}</div></div>`:''}`;
   D.classList.add('open'); D.setAttribute('aria-hidden','false'); document.body.classList.add('detail'); $('#dbody').scrollTop=0;
@@ -337,8 +347,8 @@ $('#dclose').onclick=closeDetail;
 addEventListener('keydown',e=>{ if(e.key==='Escape') closeDetail(); });
 
 /* ---------- links + sharing ---------- */
-function dirUrl(p){ return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.zh+' '+(p.addrZh||''))}&destination_place_id=&travelmode=walking`.replace('&destination_place_id=',''); }
-function placeUrl(p){ return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.zh+' '+(p.addrZh||''))}`; }
+function dirUrl(p){ return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.addrZh?p.zh+' '+p.addrZh:p.en+' '+(p.addrEn||''))}&destination_place_id=&travelmode=walking`.replace('&destination_place_id=',''); }
+function placeUrl(p){ return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addrZh?p.zh+' '+p.addrZh:p.en+' '+(p.addrEn||''))}`; }
 const base = () => location.origin+location.pathname;
 function shareText(p){ return `${p.zh} ${p.en!==p.zh?'· '+p.en:''}\n${p.cat} · ${p.area}${p.rating?` · ★${p.rating}`:''}\n${p.addrZh||''}\n${base()}#${p.id}`; }
 function waUrl(p){ return `https://wa.me/?text=${encodeURIComponent(shareText(p))}`; }

@@ -2,7 +2,7 @@
 :root{
   --paper:#f6f1e7; --ink:#1d1a16; --ink2:#6b645a; --line:rgba(29,26,22,.10);
   --card:#fffdf8; --accent:#e0452b; --accent2:#f2a33a; --jade:#1f7a64;
-  --saved:#e0452b; --story:#b04bd1; --pinned:#1f7a64; --shared:#2d6cdf; --liked:#e2457a; --recommended:#c58a12; --closed:#9a948a;
+  --saved:#e0452b; --story:#b04bd1; --pinned:#1f7a64; --shared:#2d6cdf; --liked:#e2457a; --recommended:#c58a12; --michelin:#c8102e; --closed:#9a948a;
   --r:22px; --peek:252px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --shadow:0 10px 30px rgba(40,30,10,.16),0 2px 6px rgba(40,30,10,.10);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",system-ui,sans-serif;
@@ -179,3 +179,8 @@ body.listmode #fabs,body.detail #fabs{opacity:0;pointer-events:none}
 .lfoot{padding:22px 18px 40px;text-align:center;color:var(--ink2);font-size:12.5px;line-height:1.5}
 .lfoot .mini.wa{background:#25d366;color:#fff;height:40px;padding:0 16px;border-radius:20px;font-size:14px}
 .lfoot p{margin:14px 8px 0}
+
+.michtag{color:var(--michelin);font-weight:700}
+.tag.michtag{background:#fbe9ec}
+.chip.mich.on{background:var(--michelin);border-color:var(--michelin);color:#fff}
+.igbtn.mguide{background:var(--michelin)}
