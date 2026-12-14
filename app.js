@@ -331,6 +331,7 @@ function openDetail(id){
     ${p.mguide?`<a class="igbtn mguide" href="${esc(p.mguide)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>MICHELIN Guide page</a>`:''}
     ${ig}
     ${near.length?`<div class="near"><h5>Nearby saves</h5><div class="rail">${near.map(({x,d})=>card(x).replace('<div class="meta">',`<div class="meta"><span><b>${fmtDist(d)}</b></span><span>·</span>`)).join('')}</div></div>`:''}`;
+  if(window.__onDetail) try{ window.__onDetail(p,$('#dbody')); }catch(e){ console.error(e); }
   D.classList.add('open'); D.setAttribute('aria-hidden','false'); document.body.classList.add('detail'); $('#dbody').scrollTop=0;
   history.replaceState(null,'',`#${encodeURIComponent(id)}`);
   const iw=$('.igwrap'); if(iw){ setTimeout(()=>{ const m=p.ig.match(/instagram\.com\/(p|reel)\/([^/?#]+)/); if(m && m[2].length<20) iw.innerHTML=`<iframe loading="lazy" src="https://www.instagram.com/${m[1]}/${m[2]}/embed/" title="Instagram post" allowtransparency="true"></iframe>`; else iw.remove(); },450); }
